@@ -10,17 +10,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Setup Go environment
-      uses: actions/setup-go@v2
+      uses: actions/setup-go@v7
       with:
-        go-version: 1.13
+        go-version: stable
     - name: Test
       run: go test ./functions/...
     - name: Build
       run: go build -o output/oauth-debugger cmd/server/main.go
     - name: Upload
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v7
       with:
         name: oauth-debugger
         path: output/oauth-debugger
