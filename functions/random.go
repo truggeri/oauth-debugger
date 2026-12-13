@@ -1,35 +1,32 @@
 package oauthdebugger
 
 import (
-	"math/rand"
-	"time"
+	"crypto/rand"
 )
 
-// @see https://stackoverflow.com/a/31832326
 const letterBytes = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-"
-const (
-	letterIdxBits = 6                    // 6 bits to represent a letter index
-	letterIdxMask = 1<<letterIdxBits - 1 // All 1-bits, as many as letterIdxBits
-	letterIdxMax  = 63 / letterIdxBits   // # of letter indices fitting in 63 bits
-)
 
-func init() {
-	rand.Seed(time.Now().UnixNano())
-}
+// letterIdxMask keeps the low 6 bits of a random byte, enough to index letterBytes.
+const letterIdxMask = 1<<6 - 1
 
-// RandomString gives a random string of n runes
+// RandomString gives a cryptographically secure random string of n runes
 func RandomString(n int) string {
 	b := make([]byte, n)
-	for i, cache, remain := n-1, rand.Int63(), letterIdxMax; i >= 0; {
-		if remain == 0 {
-			cache, remain = rand.Int63(), letterIdxMax
+	buf := make([]byte, n)
+	for i := 0; i < n; {
+		if _, err := rand.Read(buf); err != nil {
+			panic("crypto/rand failed: " + err.Error())
 		}
-		if idx := int(cache & letterIdxMask); idx < len(letterBytes) {
-			b[i] = letterBytes[idx]
-			i--
+		for _, r := range buf {
+			// Rejection sampling avoids biasing toward any character.
+			if idx := int(r & letterIdxMask); idx < len(letterBytes) {
+				b[i] = letterBytes[idx]
+				i++
+				if i == n {
+					break
+				}
+			}
 		}
-		cache >>= letterIdxBits
-		remain--
 	}
 
 	return string(b)
